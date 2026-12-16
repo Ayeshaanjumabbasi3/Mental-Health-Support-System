@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bbdcd6"/><stop offset=".5" stop-color="#fff1ce"/><stop offset=".74" stop-color="#ffca99"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#f9e5b8"/><stop offset="1" stop-color="#77b9ad"/></linearGradient>
+ <path id="tree" d="M0 0l2-22 -11 1 9-16 -6 2 8-16 -4 1 6-19 7 19 -4-1 8 16 -6-2 9 16 -12-1 2 22z"/>
+ <path id="bird" d="M0 0q11-2 17 7q4-10 14-13" stroke-width="2.8" stroke-linecap="round" fill="none" stroke="#1e5252"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v600H0z"/>
+<circle cx="370" cy="259" r="146" fill="#fff9d9" opacity=".32"/>
+<circle cx="370" cy="259" r="108" fill="#fff9d9" opacity=".48"/>
+<circle cx="370" cy="259" r="78" fill="#ffa76e"/>
+<g fill="#fff9e7" opacity=".7"><path d="M0 188h225q-16-14-45-10 -24-30-59-8 -12-41-64-18l-57-4zM485 230h155v-38q-38-11-60 17 -32-11-43 12 -29-3-52 9"/></g>
+<path fill="#9fc0ac" d="M0 242Q96 201 205 271T411 296T640 208V600H0"/>
+<path fill="#6ba69a" d="M0 312Q109 216 255 316T640 255V600H0"/>
+<path fill="#47867e" d="M0 295Q90 242 225 346T640 301V600H0"/>
+<path fill="url(#water)" d="M0 383h640v217H0z"/>
+<path fill="#38736b" d="M640 260Q544 278 490 333T267 391L640 400z"/>
+<path fill="#255954" d="M0 318Q66 302 167 384Q204 416 330 431L0 451z"/>
+<path fill="#1d514c" d="M640 351Q578 392 529 424T321 476L640 481z"/>
+<path stroke="#fff6cd" stroke-linecap="round" stroke-width="5" d="M331 399h62m-33 14h55m-66 12h30m-112 24h105m-24 11h35m-148 21h57m-34 15h140m-29 17h76"/>
+<path fill="#123f3d" d="M0 398Q124 410 245 506T640 516V600H0"/>
+<g fill="#123f3d">
+  <use href="#tree" transform="translate(0 430) scale(2.40)"/>
+  <use href="#tree" transform="translate(10 434) scale(3.33)"/>
+  <use href="#tree" transform="translate(20 438) scale(3.09)"/>
+  <use href="#tree" transform="translate(30 442) scale(2.86)"/>
+  <use href="#tree" transform="translate(40 446) scale(2.62)"/>
+  <use href="#tree" transform="translate(50 450) scale(2.38)"/>
+  <use href="#tree" transform="translate(60 454) scale(2.15)"/>
+  <use href="#tree" transform="translate(70 458) scale(1.91)"/>
+  <use href="#tree" transform="translate(80 462) scale(2.84)"/>
+  <use href="#tree" transform="translate(90 466) scale(2.60)"/>
+  <use href="#tree" transform="translate(100 470) scale(2.37)"/>
+  <use href="#tree" transform="translate(110 474) scale(2.13)"/>
+  <use href="#tree" transform="translate(120 478) scale(1.89)"/>
+  <use href="#tree" transform="translate(130 482) scale(1.66)"/>
+  <use href="#tree" transform="translate(140 486) scale(1.42)"/>
+  <use href="#tree" transform="translate(150 490) scale(2.35)"/>
+  <use href="#tree" transform="translate(160 494) scale(2.11)"/>
+  <use href="#tree" transform="translate(170 498) scale(1.88)"/>
+  <use href="#tree" transform="translate(180 502) scale(1.64)"/>
+  <use href="#tree" transform="translate(190 506) scale(1.40)"/>
+  <use href="#tree" transform="translate(200 510) scale(1.17)"/>
+</g><g fill="#1d514c">
+  <use href="#tree" transform="translate(500 463) scale(1.00)"/>
+  <use href="#tree" transform="translate(511 459) scale(1.73)"/>
+  <use href="#tree" transform="translate(522 455) scale(1.68)"/>
+  <use href="#tree" transform="translate(533 451) scale(1.62)"/>
+  <use href="#tree" transform="translate(544 447) scale(1.57)"/>
+  <use href="#tree" transform="translate(555 443) scale(1.52)"/>
+  <use href="#tree" transform="translate(566 439) scale(1.47)"/>
+  <use href="#tree" transform="translate(577 435) scale(1.42)"/>
+  <use href="#tree" transform="translate(588 431) scale(2.15)"/>
+  <use href="#tree" transform="translate(599 427) scale(2.10)"/>
+  <use href="#tree" transform="translate(610 423) scale(2.04)"/>
+  <use href="#tree" transform="translate(621 419) scale(1.99)"/>
+  <use href="#tree" transform="translate(632 415) scale(1.94)"/>
+  <use href="#tree" transform="translate(643 411) scale(1.89)"/>
+</g>
+<use href="#bird" x="210" y="124"/><use href="#bird" transform="translate(255 96) scale(.7)"/><use href="#bird" transform="translate(246 151) scale(.55)"/>
+</svg>

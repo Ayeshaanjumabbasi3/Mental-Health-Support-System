@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard · MindWell Hub</title>
+    <link rel="stylesheet" href="/hub/style.css" />
+    <script src="/hub/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/dashboard"><i class="sun"></i>MindWell Hub</a>
+      <nav>
+        <a href="/dashboard">Overview</a><a href="/mental/mood">Mood</a><a href="/journal">Journal</a
+        ><a href="/resources">Tools</a>
+      </nav>
+      <button class="link" id="logout">Sign out</button>
+    </header>
+    <main id="app" aria-busy="true">Loading…</main>
+    <div id="status" role="status"></div>
+    <footer>
+      <a href="/profile">Profile</a><a href="/contactUs">Contact us</a><a href="/crisis">Urgent help</a
+      ><span>Student demo · Use fictional data only</span>
+    </footer>
+  </body>
+</html>

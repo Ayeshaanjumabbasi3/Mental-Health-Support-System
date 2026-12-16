@@ -1,143 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/x-icon" href="../assets/fav-icon.png" />
-    <title>MindWell Hub</title>
-    <!-- Raleway Google Fonts Import-->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Styling -->
-    <style>
-      body,
-      html {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        font-family: "Raleway", sans-serif;
-      }
-      /* Top navbar with Login / Sign Up */
-      .navbar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 60px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 24px;
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(6px);
-        border-bottom: 1px solid #e5e7eb;
-        z-index: 10;
-      }
-
-      .navbar .brand {
-        font-weight: 700;
-        color: #003366;
-        letter-spacing: 1px;
-      }
-
-      .navbar .links a {
-        margin-left: 16px;
-        color: #003366;
-        text-decoration: none;
-        font-weight: 600;
-      }
-
-      .welcome-page {
-        color: #1a1a1a;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100vh;
-        text-align: center;
-        position: relative;
-      }
-
-      .welcome-page .bg-image {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover; /* Prevent stretching */
-        z-index: -1;
-      }
-
-      h1 {
-        font-size: 5rem;
-        letter-spacing: 6px;
-        margin-bottom: 10px;
-        font-family: "Raleway", sans-serif;
-        color: #003366;
-      }
-
-      p {
-        font-size: 2rem;
-        font-style: italic;
-        margin-bottom: 40px;
-        color: #003366;
-      }
-
-      .button-54 {
-        font-family: "Open Sans", sans-serif;
-        font-size: 16px;
-        letter-spacing: 2px;
-        text-decoration: none;
-        text-transform: uppercase;
-        color: #fff;
-        cursor: pointer;
-        border: 3px solid;
-        padding: 0.25em 0.5em;
-        box-shadow: 1px 1px 0px 0px, 2px 2px 0px 0px, 3px 3px 0px 0px,
-          4px 4px 0px 0px, 5px 5px 0px 0px;
-        position: relative;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: manipulation;
-        background-color: #003366;
-        border-color: #003366;
-      }
-
-      .button-54:active {
-        box-shadow: 0px 0px 0px 0px;
-        top: 5px;
-        left: 5px;
-      }
-
-      @media (min-width: 768px) {
-        .button-54 {
-          padding: 0.25em 0.75em;
-        }
-      }
-
-      .link-to-dashboard {
-        text-decoration: none;
-      }
-    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome · MindWell Hub</title>
+    <link rel="stylesheet" href="/hub/style.css" />
   </head>
   <body>
-    <!-- Welcome Message plus Start Toggle button -->
-    <div class="welcome-page">
-      <img class="bg-image" src="../assets/Welcome Page.png" alt="Welcome Background" />
-      <h1>Welcome to MindWell Hub</h1>
-      <p>
-        A supportive space for mental well-being. Track moods, self‑assess,
-        and access helpful resources with privacy at the core.
-      </p>
-      <a href="./registration" class="link-to-dashboard">
-        <button class="button-54" role="button">Get Started</button>
-      </a>
-    </div>
+    <header>
+      <a class="brand" href="/"><i class="sun"></i>MindWell Hub</a><a href="/registration">Sign in ↗</a>
+    </header>
+    <main class="landing">
+      <div class="intro">
+        <small>Daily reflection</small>
+        <h1>How are you<br />feeling today?</h1>
+        <p>Track a mood, write a few lines or take a quiet moment to breathe.</p>
+        <a class="button" href="/registration?signup">Get started &nbsp; →</a>
+      </div>
+      <div class="vista" aria-hidden="true"></div>
+    </main>
+    <footer>
+      Student project &nbsp; · &nbsp; Use sample data only. This site does not provide clinical care.
+    </footer>
   </body>
 </html>

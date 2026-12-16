@@ -61,3 +61,27 @@ INSERT IGNORE INTO `Role` (role_name) VALUES
   ('Admin'),
   ('Therapist'),
   ('User');
+
+CREATE TABLE IF NOT EXISTS HubSession (
+  session_id CHAR(36) PRIMARY KEY,
+  user_id INT NOT NULL,
+  expires_at DATETIME NOT NULL,
+  INDEX (expires_at),
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS JournalEntry (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  body TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS DailyGoal (
+  user_id INT NOT NULL,
+  day_key DATE NOT NULL,
+  goal_id INT NOT NULL,
+  PRIMARY KEY (user_id, day_key, goal_id),
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;

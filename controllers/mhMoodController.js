@@ -1,86 +1,38 @@
 const db = require("../config/db");
 
-// Ensure the mood table exists
-const ensureMoodTable = () => {
-  const createTableSQL = `
-    CREATE TABLE IF NOT EXISTS MentalMoodEntry (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      user_id INT NULL,
-      user_email VARCHAR(255) NOT NULL,
-      mood VARCHAR(32) NOT NULL,
-      mood_score INT NULL,
-      note TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB;
-  `;
-  db.query(createTableSQL, (err) => {
-    if (err) {
-      console.error("Error ensuring MentalMoodEntry table:", err);
-    }
-  });
+exports.createMood = async (req, res, next) => {
+  const { mood, mood_score = null, note = "" } = req.body;
+  if (
+    !["Happy", "Calm", "Stressed", "Sad", "Angry"].includes(mood) ||
+    (mood_score !== null && (!Number.isInteger(mood_score) || mood_score < 0 || mood_score > 10)) ||
+    typeof note !== "string" ||
+    note.length > 2000
+  ) {
+    return res.status(400).json({ message: "Check your mood, score (0–10) and note." });
+  }
+  try {
+    const [result] = await db.execute(
+      "INSERT INTO MentalMoodEntry (user_id,user_email,mood,mood_score,note) VALUES (?,?,?,?,?)",
+      [req.user.user_id, req.user.email, mood, mood_score, note.trim() || null],
+    );
+    res.status(201).json({ message: "Mood saved.", id: result.insertId });
+  } catch (error) {
+    next(error);
+  }
 };
 
-ensureMoodTable();
-
-exports.createMood = (req, res) => {
-  const { mood, mood_score, note } = req.body;
-
-  if (!mood) {
-    return res.status(400).json({ message: "Mood is required" });
+exports.listMood = async (req, res, next) => {
+  const all = req.query.all === "true" && req.query.mine !== "true";
+  if (all && req.user.role === "User") return res.status(403).json({ message: "Staff only." });
+  try {
+    const [rows] = await db.execute(
+      "SELECT id,mood,mood_score,note,created_at,user_email FROM MentalMoodEntry " +
+        (all ? "" : "WHERE user_id = ? ") +
+        "ORDER BY created_at DESC, id DESC LIMIT 100",
+      all ? [] : [req.user.user_id],
+    );
+    res.json(rows);
+  } catch (error) {
+    next(error);
   }
-
-  const userId = req.user?.userId || null;
-  const userEmail = req.user?.email || null;
-
-  const sql = `
-    INSERT INTO MentalMoodEntry (user_id, user_email, mood, mood_score, note)
-    VALUES (?, ?, ?, ?, ?)
-  `;
-  db.query(
-    sql,
-    [userId, userEmail, mood, mood_score || null, note || null],
-    (err, result) => {
-      if (err) {
-        console.error("Error inserting mood entry:", err);
-        return res.status(500).json({ message: "Server error" });
-      }
-      return res.status(201).json({
-        message: "Mood entry recorded",
-        id: result.insertId,
-      });
-    }
-  );
-};
-
-exports.listMood = (req, res) => {
-  const all = req.query.all === "true";
-  const mine = req.query.mine === "true";
-
-  let sql = "SELECT * FROM MentalMoodEntry ORDER BY created_at DESC";
-  let params = [];
-
-  // If requesting only user entries
-  if (mine) {
-    sql = "SELECT * FROM MentalMoodEntry WHERE user_id = ? OR user_email = ? ORDER BY created_at DESC";
-    params = [req.user?.userId || 0, req.user?.email || ""];
-  } else if (all) {
-    // Allow privileged roles to fetch all
-    const role = (req.user?.role || "").toLowerCase();
-    const isPrivileged = role === "admin" || role === "therapist";
-    if (!isPrivileged) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-  } else {
-    // Default to mine if no flag provided
-    sql = "SELECT * FROM MentalMoodEntry WHERE user_id = ? OR user_email = ? ORDER BY created_at DESC";
-    params = [req.user?.userId || 0, req.user?.email || ""];
-  }
-
-  db.query(sql, params, (err, rows) => {
-    if (err) {
-      console.error("Error fetching mood entries:", err);
-      return res.status(500).json({ message: "Server error" });
-    }
-    return res.status(200).json(rows);
-  });
 };

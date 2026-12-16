@@ -1,128 +1,103 @@
 const express = require("express");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const { randomUUID } = require("node:crypto");
 const db = require("../config/db");
-
+const auth = require("../middleware/jwtAuth");
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "yourSecretKey";
 
-// Helper: get role_id by role_name (case-insensitive)
-function getRoleIdByName(roleName) {
-  return new Promise((resolve, reject) => {
-    db.query(
-      "SELECT role_id FROM Role WHERE LOWER(role_name) = LOWER(?) LIMIT 1",
-      [roleName],
-      (err, results) => {
-        if (err) return reject(err);
-        if (!results || results.length === 0) return resolve(null);
-        resolve(results[0].role_id);
-      }
-    );
-  });
-}
+const normalize = (value) => (typeof value === "string" ? value.trim() : "");
+const cookie = {
+  httpOnly: true,
+  sameSite: "strict",
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+};
 
-// POST /api/signup
-router.post("/signup", async (req, res) => {
+router.post("/signup", async (req, res, next) => {
+  const { password, role_name = "User" } = req.body;
+  const name = normalize(req.body.name);
+  const email = normalize(req.body.email).toLowerCase();
+  if (
+    role_name !== "User" ||
+    !name ||
+    name.length > 100 ||
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    typeof password !== "string" ||
+    password.trim().length < 8 ||
+    Buffer.byteLength(password) > 72
+  ) {
+    return res
+      .status(400)
+      .json({ message: "Use a valid name and email, and a password of 8–72 bytes." });
+  }
+  let conn;
   try {
-    const { name, email, password, role_name } = req.body || {};
-    if (!name || !email || !password || !role_name) {
-      return res.status(400).json({ message: "Missing required fields." });
-    }
-
-    // Check if user already exists
-    db.query("SELECT user_id FROM User WHERE email = ?", [email], async (err, rows) => {
-      if (err) return res.status(500).json({ message: "Database error" });
-      if (rows && rows.length > 0) {
-        return res.status(409).json({ message: "Email already registered." });
-      }
-
-      const hashed = await bcrypt.hash(password, 10);
-
-      // Insert user
-      db.query(
-        "INSERT INTO User (username, email, password) VALUES (?, ?, ?)",
-        [name, email, hashed],
-        async (err2, result) => {
-          if (err2) return res.status(500).json({ message: "Failed to create user" });
-          const userId = result.insertId;
-
-          // Resolve role_id from provided role_name
-          let roleId;
-          try {
-            roleId = await getRoleIdByName(role_name);
-          } catch (e) {
-            return res.status(500).json({ message: "Failed to resolve role" });
-          }
-
-          if (!roleId) {
-            return res.status(400).json({ message: "Invalid role selected." });
-          }
-
-          // Map user to role
-          db.query(
-            "INSERT INTO UserRole (user_id, role_id) VALUES (?, ?)",
-            [userId, roleId],
-            (err3) => {
-              if (err3) return res.status(500).json({ message: "Failed to assign role" });
-              return res.status(201).json({ message: "User registered successfully." });
-            }
-          );
-        }
-      );
-    });
+    const hash = await bcrypt.hash(password, 12);
+    conn = await db.getConnection();
+    await conn.beginTransaction();
+    const [roles] = await conn.execute("SELECT role_id FROM `Role` WHERE role_name = 'User'");
+    if (!roles.length) throw new Error("Missing User role");
+    const [user] = await conn.execute("INSERT INTO `User` (username,email,password) VALUES (?,?,?)", [
+      name,
+      email,
+      hash,
+    ]);
+    await conn.execute("INSERT INTO UserRole (user_id,role_id) VALUES (?,?)", [
+      user.insertId,
+      roles[0].role_id,
+    ]);
+    await conn.commit();
+    res.status(201).json({ message: "Account created. Please sign in." });
   } catch (error) {
-    console.error("/signup error:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    if (conn) await conn.rollback().catch(() => conn.destroy());
+    if (error.code === "ER_DUP_ENTRY")
+      return res.status(409).json({ message: "Email already registered." });
+    next(error);
+  } finally {
+    conn?.release();
   }
 });
 
-// POST /api/login
-router.post("/login", async (req, res) => {
+router.post("/login", async (req, res, next) => {
+  const email = normalize(req.body.email).toLowerCase();
+  const { password } = req.body;
+  if (!email || email.length > 254 || typeof password !== "string" || !password) {
+    return res.status(400).json({ message: "Enter your email and password." });
+  }
   try {
-    const { email, password } = req.body || {};
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password required." });
+    const [[user]] = await db.execute("SELECT user_id,password FROM `User` WHERE email = ?", [email]);
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: "Incorrect email or password." });
     }
-
-    db.query(
-      "SELECT user_id, username, email, password FROM User WHERE email = ? LIMIT 1",
-      [email],
-      async (err, rows) => {
-        if (err) return res.status(500).json({ message: "Database error" });
-        if (!rows || rows.length === 0) {
-          return res.status(401).json({ message: "Invalid credentials." });
-        }
-
-        const user = rows[0];
-        const match = await bcrypt.compare(password, user.password);
-        if (!match) {
-          return res.status(401).json({ message: "Invalid credentials." });
-        }
-
-        // Fetch user's role
-        db.query(
-          "SELECT r.role_name FROM Role r JOIN UserRole ur ON r.role_id = ur.role_id WHERE ur.user_id = ? LIMIT 1",
-          [user.user_id],
-          (err2, roleRows) => {
-            if (err2) return res.status(500).json({ message: "Failed to fetch role" });
-            const roleName = roleRows && roleRows.length > 0 ? roleRows[0].role_name : "User";
-
-            const payload = { user_id: user.user_id, email: user.email, role: roleName };
-            const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "12h" });
-
-            // Update last_login
-            db.query("UPDATE User SET last_login = NOW() WHERE user_id = ?", [user.user_id], () => {
-              // Ignore update error silently; not critical to login response
-              return res.status(200).json({ token, role: roleName });
-            });
-          }
-        );
-      }
-    );
+    const id = user.user_id;
+    const sid = randomUUID();
+    await db.execute("DELETE FROM HubSession WHERE expires_at <= UTC_TIMESTAMP()");
+    await db.execute("INSERT INTO HubSession VALUES (?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 12 HOUR))", [
+      sid,
+      id,
+    ]);
+    const account = await auth.findUser(id, sid);
+    if (!account)
+      return res
+        .status(403)
+        .json({ message: "Account has no assigned role. Contact the administrator." });
+    await db.execute("UPDATE `User` SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?", [id]);
+    const token = auth.sign(id, sid);
+    res.cookie("mindwell", token, { ...cookie, maxAge: 43200000 });
+    res.json({ role: account.role, token });
   } catch (error) {
-    console.error("/login error:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    next(error);
   }
 });
 
+router.get("/me", auth, (req, res) => res.json(req.user));
+router.post("/logout", auth, async (req, res, next) => {
+  try {
+    await db.execute("DELETE FROM HubSession WHERE session_id = ?", [req.sessionId]);
+    res.clearCookie("mindwell", cookie).json({ message: "Signed out." });
+  } catch (error) {
+    next(error);
+  }
+});
 module.exports = router;
