@@ -1,7 +1,10 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
-const path = location.pathname;
+// Express matches page routes case-insensitively, with an optional trailing slash.
+const route = location.pathname.replace(/\/$/, "").toLowerCase();
+const path =
+  route === "/admindashboard" ? "/adminDashboard" : route === "/contactus" ? "/contactUs" : route;
 const escapeText = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
