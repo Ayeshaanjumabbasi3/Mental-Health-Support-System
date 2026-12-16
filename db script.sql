@@ -1,12 +1,11 @@
 /* MindWell Hub — Minimal Schema */
 
--- Drop and create fresh database for this system only
-DROP DATABASE IF EXISTS mindwell_hub;
-CREATE DATABASE IF NOT EXISTS mindwell_hub;
+-- Safe to rerun. Existing accounts and entries are retained.
+CREATE DATABASE IF NOT EXISTS mindwell_hub CHARACTER SET utf8mb4;
 USE mindwell_hub;
 
 -- 1) Users
-CREATE TABLE IF NOT EXISTS User (
+CREATE TABLE IF NOT EXISTS `User` (
   user_id INT PRIMARY KEY AUTO_INCREMENT,
   username VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
@@ -16,18 +15,18 @@ CREATE TABLE IF NOT EXISTS User (
 ) ENGINE=InnoDB;
 
 -- 2) Roles (keep minimal roles only)
-CREATE TABLE IF NOT EXISTS Role (
+CREATE TABLE IF NOT EXISTS `Role` (
   role_id INT PRIMARY KEY AUTO_INCREMENT,
   role_name VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
--- 3) User↔Role mapping
+-- 3) `User`↔`Role` mapping
 CREATE TABLE IF NOT EXISTS UserRole (
   user_id INT NOT NULL,
   role_id INT NOT NULL,
   PRIMARY KEY (user_id, role_id),
-  FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE,
-  FOREIGN KEY (role_id) REFERENCES Role(role_id) ON DELETE CASCADE
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (role_id) REFERENCES `Role`(role_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- 4) Mood entries
@@ -40,7 +39,7 @@ CREATE TABLE IF NOT EXISTS MentalMoodEntry (
   note TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_mood_user (user_id, user_email),
-  FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE SET NULL
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- 5) Self assessments
@@ -54,12 +53,11 @@ CREATE TABLE IF NOT EXISTS MentalAssessment (
   answers_json TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_assessment_user (user_id, user_email),
-  FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE SET NULL
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Seed essential roles only (idempotent)
-INSERT IGNORE INTO Role (role_name) VALUES
+INSERT IGNORE INTO `Role` (role_name) VALUES
   ('Admin'),
   ('Therapist'),
   ('User');
-

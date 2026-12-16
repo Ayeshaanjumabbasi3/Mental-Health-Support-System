@@ -1,63 +1,27 @@
 const nodemailer = require("nodemailer");
 
-// Create a transporter for Nodemailer
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: "haiderch6072@gmail.com",
-    pass: "ikvm amst zsxf coym",
-  },
-});
-
-// Helper function to send email
-const sendEmail = (toEmail, subject, html) => {
-  const mailOptions = {
-    from: "haiderch6072@gmail.com",
-    to: toEmail,
-    subject: subject,
-    html: html,
-  };
-
-  return transporter.sendMail(mailOptions);
-};
-
-// Contact form handler
-const handleContactForm = async (req, res) => {
-  const { name, email, phone, message } = req.body;
-
-  // Basic validation (optional)
-  if (!name || !email || !phone || !message) {
-    return res.status(400).json({ error: "All fields are required." });
+exports.handleContactForm = async (req, res) => {
+  const { MAIL_USER, MAIL_PASSWORD, CONTACT_TO } = process.env;
+  if (!MAIL_USER || !MAIL_PASSWORD || !CONTACT_TO) {
+    return res.status(503).json({ message: "Email is unavailable. No message was sent." });
   }
-
-  // Prepare email content
-  const emailContent = `
-    <h3>Contact Form Submission</h3>
-    <p><strong>Name:</strong> ${name}</p>
-    <p><strong>Email:</strong> ${email}</p>
-    <p><strong>Phone:</strong> ${phone}</p>
-    <p><strong>Message:</strong></p>
-    <p>${message}</p>
-  `;
-
+  const { name, email, message, phone = "" } = req.body || {};
+  if (![name, email, message, phone].every(v => typeof v === "string") ||
+      !name.trim() || name.length > 120 || !message.trim() || message.length > 3000 ||
+      phone.length > 40 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: "Please check your contact details and message." });
+  }
   try {
-    // Send email (replace with your target email address)
-    await sendEmail(
-      "testingprojectmail2024@gmail.com",
-      `New Contact Form Submission from ${name}`,
-      emailContent
-    );
-
-    // Send a success response
-    res
-      .status(200)
-      .json({ message: "Your message has been sent successfully!" });
-  } catch (error) {
-    console.error("Error sending email:", error);
-    res.status(500).json({
-      error: "There was an error sending your message. Please try again later.",
+    const transport = nodemailer.createTransport({
+      service: "gmail", auth: { user: MAIL_USER, pass: MAIL_PASSWORD },
+      connectionTimeout: 10000, socketTimeout: 15000
     });
+    await transport.sendMail({
+      from: MAIL_USER, to: CONTACT_TO, subject: "MindWell Hub contact request",
+      text: [name, email, phone, message].join("\n")
+    });
+    res.json({ message: "Your message was sent." });
+  } catch {
+    res.status(502).json({ message: "Delivery failed. Please try again later." });
   }
 };
-
-module.exports = { handleContactForm };
