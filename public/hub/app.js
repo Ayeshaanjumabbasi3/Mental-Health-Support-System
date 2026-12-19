@@ -513,8 +513,10 @@ async function extra() {
       screen(
         "Your profile",
         "Account details",
-        `<h2>${escapeText(user.username)}</h2><p>${escapeText(user.email)} · ${escapeText(user.role)}</p><a href="/settings">Settings →</a>`,
+        '<h2 id="profileName"></h2><p id="profileDetails"></p><a href="/settings">Settings →</a>',
       );
+      $("#profileName").textContent = user.username;
+      $("#profileDetails").textContent = user.email + " · " + user.role;
       break;
     case "/settings":
       screen(
