@@ -151,13 +151,15 @@ async function dashboard(staff = false) {
       '<a href="/dashboard">My dashboard →</a><div class="split"><section class="card"><h2>Recent moods</h2>' +
       '<div id="staffMoods"></div>' +
       '</section><section class="card"><h2>Recent screenings</h2>' +
-      (tests
-        .map(
-          (r) =>
-            `<p>${escapeText(r.user_email)} · ${r.score}/27 · ${escapeText(r.severity)}<br>${formatDate(r.created_at)}</p>`,
-        )
-        .join("") || "No check-ins yet.") +
-      "</section></div>";
+      '<div id="screenings"></div></section></div>';
+    const list = $("#screenings");
+    if (!tests.length) list.textContent = "No check-ins yet.";
+    for (const row of tests) {
+      const item = document.createElement("p");
+      item.textContent = [row.user_email, row.score + "/27", row.severity].join(" · ");
+      item.append(document.createElement("br"), formatDate(row.created_at));
+      list.append(item);
+    }
     renderMoods($("#staffMoods"), all, true);
     return;
   }
