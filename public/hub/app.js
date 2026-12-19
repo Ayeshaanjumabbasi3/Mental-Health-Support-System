@@ -253,7 +253,7 @@ async function assessment() {
 async function journal() {
   app.innerHTML =
     heading("Journal", "What would you like to remember about today?") +
-    `<div class="split"><form class="card"><label>Today’s reflection<textarea rows="6" maxlength="5000" required placeholder="A moment I noticed…"></textarea></label>
+    `<div class="split"><form class="card"><label>Writing prompt<select id="prompt"><option>What took most of my attention today?</option><option>What made a hard moment easier?</option><option>What support could I ask for?</option><option>What can wait until tomorrow?</option></select></label><label>Today’s reflection<textarea rows="6" maxlength="5000" required placeholder="A moment I noticed…"></textarea></label>
  <button>Save entry</button></form><section class="card"><h2>Past entries</h2><div id="past"></div></section></div>`;
   async function refresh() {
     const rows = await api("mental/journal");
