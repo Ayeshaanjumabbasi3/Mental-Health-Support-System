@@ -200,6 +200,7 @@ async function mood() {
       $("#afterMood").hidden=false;
       $("#afterMood").innerHTML="<b>Mood saved.</b><p>Would you like to do something next?</p>"+suggest+'<br><a href="/practice">All activities →</a>';
       e.target.reset();
+      $("#afterMood a").focus();
       notice("Mood saved");
       await refresh();
     },
