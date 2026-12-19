@@ -20,7 +20,10 @@ exports.handleContactForm = async (req, res) => {
   }
   try {
     const transport = nodemailer.createTransport({
-      service: "gmail",
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      tls: { minVersion: "TLSv1.2", rejectUnauthorized: true },
       auth: { user: MAIL_USER, pass: MAIL_PASSWORD },
       connectionTimeout: 10000,
       socketTimeout: 15000,
