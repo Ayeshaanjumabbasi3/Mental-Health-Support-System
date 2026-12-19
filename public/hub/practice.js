@@ -264,6 +264,7 @@ function practice() {
   }
   async function history() {
     let filter = "all";
+    let concealed = false;
     const filters = {all:"All entries", open:"Open steps", done:"Completed steps", ...names};
     let rows = [],
       cursor = null;
@@ -283,8 +284,8 @@ function practice() {
       const done = steps.filter((r) => r.done).length;
       historyRoot.innerHTML = `<div class="row pw-nav">${link("", "← All activities")}${link("plan", "+ Plan a step")}</div>
     <h1>My steps & reflections</h1>
-    <label>Show <select id="historyFilter">${Object.entries(filters).map(([id,name]) =>
-      `<option value="${id}" ${filter === id ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+    <div class="pw-controls">${button("privacy", concealed ? "Show writing" : "Hide writing", "link")}<label>Show <select id="historyFilter">${Object.entries(filters).map(([id,name]) =>
+      `<option value="${id}" ${filter === id ? "selected" : ""}>${name}</option>`).join("")}</select></label></div>
     <div class="pw-summary"><div><small>Steps completed</small><h2>${done} of ${steps.length}</h2></div>
     <div><small>Tension after practice</small><h2>${rated.length ? less + " lower · " + same + " unchanged · " + (rated.length - less - same) + " higher" : "No paired ratings yet"}</h2>
     <span>Self-ratings only. Showing ${shown.length} ${shown.length === 1 ? "entry" : "entries"}.</span></div></div>
@@ -296,7 +297,7 @@ function practice() {
           ) => `<section class="card" data-id="${r.id}"><div class="row pw-nav"><b>${names[r.kind]}</b><time>${formatDate(r.created_at)}</time></div>
       ${r.before_score != null || r.after_score != null ? `<p>Tension &nbsp; ${r.before_score ?? "—"} → ${r.after_score ?? "—"} / 10</p>` : ""}
       ${
-        r.notes
+        r.notes && !concealed
           ? `<blockquote>${escapeText(r.notes.balance)}</blockquote><details><summary>Read thought record</summary>${Object.keys(
               questions,
             )
@@ -304,12 +305,17 @@ function practice() {
               .join("")}</details>`
           : ""
       }
-      ${r.next_step ? `<div class="pw-task"><strong>${r.done ? "✓ " : ""}${escapeText(r.next_step)}</strong><button class="toggle">${r.done ? "Undo completion" : "Mark done"}</button></div>` : ""}
+      ${r.next_step ? `<div class="pw-task"><strong>${r.done ? "✓ " : ""}${concealed ? "Personal step" : escapeText(r.next_step)}</strong><button class="toggle">${r.done ? "Undo completion" : "Mark done"}</button></div>` : ""}
       <button class="link remove">Delete entry</button></section>`,
         )
         .join("") || (rows.length ? "<p>No matching entries on the loaded pages.</p>" : "<p>Nothing saved yet. " + link("", "Try an activity →") + "</p>")
     }</div>
     ${cursor ? button("more", "Load older entries") : ""}${help}`;
+      $("#privacy").onclick = () => {
+        concealed = !concealed;
+        display();
+        $("#privacy").focus();
+      };
       $("#historyFilter").onchange = (e) => {
         filter = e.target.value;
         display();
