@@ -263,24 +263,33 @@ function practice() {
     }
   }
   async function history() {
+    let filter = "all";
+    const filters = {all:"All entries", open:"Open steps", done:"Completed steps", ...names};
     let rows = [],
       cursor = null;
     draw("My steps", '<h1>My steps & reflections</h1><p role="status">Loading…</p>');
     const historyRoot = app.firstChild;
     function display() {
       if (app.firstChild !== historyRoot) return;
-      const rated = rows.filter((r) => r.before_score != null && r.after_score != null);
+      const shown = rows.filter((r) => {
+        if (filter === "open") return r.next_step && !r.done;
+        if (filter === "done") return r.done;
+        return filter === "all" || r.kind === filter;
+      });
+      const rated = shown.filter((r) => r.before_score != null && r.after_score != null);
       const less = rated.filter((r) => r.after_score < r.before_score).length;
       const same = rated.filter((r) => r.after_score === r.before_score).length;
-      const steps = rows.filter((r) => r.next_step);
+      const steps = shown.filter((r) => r.next_step);
       const done = steps.filter((r) => r.done).length;
       historyRoot.innerHTML = `<div class="row pw-nav">${link("", "← All activities")}${link("plan", "+ Plan a step")}</div>
     <h1>My steps & reflections</h1>
+    <label>Show <select id="historyFilter">${Object.entries(filters).map(([id,name]) =>
+      `<option value="${id}" ${filter === id ? "selected" : ""}>${name}</option>`).join("")}</select></label>
     <div class="pw-summary"><div><small>Steps completed</small><h2>${done} of ${steps.length}</h2></div>
     <div><small>Tension after practice</small><h2>${rated.length ? less + " lower · " + same + " unchanged · " + (rated.length - less - same) + " higher" : "No paired ratings yet"}</h2>
-    <span>Self-ratings only. Showing ${rows.length} ${rows.length === 1 ? "entry" : "entries"}.</span></div></div>
+    <span>Self-ratings only. Showing ${shown.length} ${shown.length === 1 ? "entry" : "entries"}.</span></div></div>
     <div id="records">${
-      rows
+      shown
         .map(
           (
             r,
@@ -298,9 +307,14 @@ function practice() {
       ${r.next_step ? `<div class="pw-task"><strong>${r.done ? "✓ " : ""}${escapeText(r.next_step)}</strong><button class="toggle">${r.done ? "Undo completion" : "Mark done"}</button></div>` : ""}
       <button class="link remove">Delete entry</button></section>`,
         )
-        .join("") || "<p>Nothing saved yet. " + link("", "Try an activity →") + "</p>"
+        .join("") || (rows.length ? "<p>No matching entries on the loaded pages.</p>" : "<p>Nothing saved yet. " + link("", "Try an activity →") + "</p>")
     }</div>
     ${cursor ? button("more", "Load older entries") : ""}${help}`;
+      $("#historyFilter").onchange = (e) => {
+        filter = e.target.value;
+        display();
+        $("#historyFilter").focus();
+      };
       if (cursor) action($("#more"), read);
       for (const card of historyRoot.querySelectorAll("[data-id]")) {
         const id = Number(card.dataset.id),
