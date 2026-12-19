@@ -506,7 +506,7 @@ async function extra() {
       screen(
         "Settings",
         "Playback volume is saved in this browser.",
-        '<label>Sound volume<input type="range" min="0" max="100" value="20"></label><a href="/sounds">Soundscapes →</a><h3>Save a personal copy</h3><p>Includes up to 100 moods and journal entries, 50 latest self-care entries, today’s goals and your latest screening. The file contains personal information.</p><button>Export JSON</button>',
+        '<label>Sound volume<input type="range" min="0" max="100" value="20"></label><a href="/sounds">Soundscapes →</a><h3>Save a personal copy</h3><p>Includes up to 100 moods and journal entries, 50 latest self-care entries, today’s goals and your latest screening. The file contains personal information.</p><label class="goal"><input type="checkbox" id="omitText"> Leave out notes, journal text and written steps</label><button>Export JSON</button>',
       );
       $("input").value = localStorage.getItem("hubVolume") || "20";
       $("input").oninput = (e) => localStorage.setItem("hubVolume", e.target.value);
@@ -516,6 +516,14 @@ async function extra() {
             api("mental/" + s),
           ),
         );
+        if ($("#omitText").checked) {
+          for (const row of moods) delete row.note;
+          for (const row of journal) delete row.body;
+          for (const row of practicePage.items) {
+            delete row.notes;
+            delete row.next_step;
+          }
+        }
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
           new Blob([JSON.stringify({ moods, journal, assessment, goals, practicePage }, null, 2)], {
