@@ -36,5 +36,9 @@ jobs:
       - name: Initialize isolated test database
         run: |
           sed 's/mindwell_hub/mindwell_test/g' "db script.sql" | docker exec -i ${{ job.services.db.id }} mariadb -uroot -ptemporary_ci_only
-      - run: node --check public/hub/practice.js && node --check public/hub/app.js
+      - name: Validate browser scripts
+        run: |
+          for script in public/hub/*.js; do
+            node --check "$script"
+          done
       - run: npm test
