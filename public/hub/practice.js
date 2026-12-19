@@ -270,6 +270,13 @@ function practice() {
       cursor = null;
     draw("My steps", '<h1>My steps & reflections</h1><p role="status">Loading…</p>');
     const historyRoot = app.firstChild;
+    function ratings(row) {
+      const {before_score: before, after_score: after} = row;
+      if (before == null && after == null) return "";
+      if (before == null) return `<p>Tension after practice · ${after}/10</p>`;
+      if (after == null) return `<p>Starting tension · ${before}/10</p>`;
+      return `<p>Tension before and after · ${before} → ${after} / 10</p>`;
+    }
     function display() {
       if (app.firstChild !== historyRoot) return;
       const shown = rows.filter((r) => {
@@ -295,7 +302,7 @@ function practice() {
           (
             r,
           ) => `<section class="card" data-id="${r.id}"><div class="row pw-nav"><b>${names[r.kind]}</b><time>${formatDate(r.created_at)}</time></div>
-      ${r.before_score != null || r.after_score != null ? `<p>Tension &nbsp; ${r.before_score ?? "—"} → ${r.after_score ?? "—"} / 10</p>` : ""}
+      ${ratings(r)}
       ${
         r.notes && !concealed
           ? `<blockquote>${escapeText(r.notes.balance)}</blockquote><details><summary>Read thought record</summary>${Object.keys(
