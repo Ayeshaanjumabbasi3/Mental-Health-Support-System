@@ -122,5 +122,14 @@ test(
     assert.equal((await request(0, "?cursor=" + second)).items[0].id, id);
     await request(0, "/" + id, "DELETE", {});
     assert.equal((await request(0)).items.length, 1);
+    const values = Array.from({ length: 50 }, () => [owners[0], "ground"]);
+    await db.query("INSERT INTO PracticeEntry (user_id,kind) VALUES ?", [values]);
+    const first = await request(0);
+    assert.equal(first.items.length, 50);
+    assert.equal(first.cursor, first.items.at(-1).id);
+    const last = await request(0, "?cursor=" + first.cursor);
+    assert.deepEqual(last.items.map(row => row.id), [second]);
+    assert.equal(last.cursor, null);
+    assert.deepEqual((await request(1, "?cursor=" + first.cursor)).items, []);
   },
 );
