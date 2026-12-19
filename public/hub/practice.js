@@ -356,10 +356,22 @@ function practice() {
       }
     }
     async function read() {
-      const page = await api(url + (cursor ? "?cursor=" + cursor : ""));
-      rows.push(...page.items);
-      cursor = page.cursor;
-      display();
+      if (historyRoot.getAttribute("aria-busy") === "true") return;
+      historyRoot.setAttribute("aria-busy", "true");
+      try {
+        const page = await api(url + (cursor ? "?cursor=" + cursor : ""));
+        rows.push(...page.items);
+        cursor = page.cursor;
+        display();
+      } catch (error) {
+        if (app.firstChild !== historyRoot) return;
+        if (cursor) throw error;
+        historyRoot.innerHTML = '<h1>My steps & reflections</h1><p role="alert">' +
+          escapeText(error.message) + '</p>' + button("retryHistory", "Retry") + help;
+        action($("#retryHistory"), read);
+      } finally {
+        historyRoot.removeAttribute("aria-busy");
+      }
     }
     await read();
   }
