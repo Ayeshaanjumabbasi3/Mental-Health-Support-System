@@ -150,9 +150,8 @@ async function dashboard(staff = false) {
       "</section></div>";
     return;
   }
-  const name = escapeText(user.username.split(/\s+/)[0]);
   app.innerHTML =
-    `<section class="hero"><small>Your daily check-in</small><h1>Hello, ${name}.</h1>
+    `<section class="hero"><small>Your daily check-in</small><h1 id="greeting"></h1>
  <p>How are you feeling today?</p><a class="button" href="/mental/mood">Log a mood &nbsp; →</a></section>
  <div class="row pw-invite"><a href="/practice">Try a guided activity →</a><a href="/practice#history">My steps & reflections →</a></div>
  <div class="row"><h2>My tools</h2><a href="/resources">All tools →</a>
@@ -161,6 +160,7 @@ async function dashboard(staff = false) {
     `<div class="split"><section class="card"><h2>Recent moods</h2>${entries(rows.slice(0, 3))}</section>
  <section class="card"><h2>Self-assessment</h2><p>${latest.length ? "Latest score · " + latest[0].score + "/27" : "A nine-question check-in about the last two weeks."}</p>
  <a href="/mental/assessments">View check-in →</a></section></div>`;
+  $("#greeting").textContent = "Hello, " + user.username.split(/\s+/)[0] + ".";
 }
 async function mood() {
   app.innerHTML =
