@@ -102,12 +102,16 @@ test(
       { kind: "reflect", notes, before: 9, after: 0, step: "Revise", user_id: owners[1] },
       201,
     );
+    await request(0, "", "POST", {kind:"reflect", notes:{...notes, counter:""}}, 400);
+    await request(0, "", "POST", {kind:"ground", after:-1}, 400);
+    await request(0, "/0", "DELETE", {}, 400);
     const page = await request(0);
     assert.deepEqual(page.items[0].notes, notes);
     assert.equal(page.items[0].after_score, 0);
     assert.deepEqual((await request(1)).items, []);
     await request(1, "/" + id, "PATCH", { done: true }, 404);
     await request(1, "/" + id, "DELETE", {}, 404);
+    assert.equal((await request(0)).items[0].done, false);
     await request(0, "/" + id, "PATCH", { done: "yes" }, 400);
     await request(0, "/" + id, "PATCH", { done: true });
     assert.equal((await request(0)).items[0].done, true);
