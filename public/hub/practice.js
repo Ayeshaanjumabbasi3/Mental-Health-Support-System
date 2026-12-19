@@ -332,8 +332,12 @@ function practice() {
               if (historyRoot.getAttribute("aria-busy") === "true") return;
               historyRoot.setAttribute("aria-busy", "true");
               try {
-                await update();
+                const message = await update();
+                if (!message) return;
                 display();
+                notice(message);
+                const target = historyRoot.querySelector('[data-id="' + id + '"] .toggle');
+                (target || $("#historyFilter")).focus();
               } finally {
                 historyRoot.removeAttribute("aria-busy");
               }
@@ -341,11 +345,13 @@ function practice() {
         }
         bind(".toggle", async () => {
           entry.done = (await api(url + "/" + id, { done: !entry.done }, "PATCH")).done;
+          return entry.done ? "Step completed." : "Step reopened.";
         });
         bind(".remove", async () => {
           if (!confirm("Permanently delete this reflection and its step?")) return;
           await api(url + "/" + id, {}, "DELETE");
           rows = rows.filter((r) => r.id !== id);
+          return "Entry deleted.";
         });
       }
     }
