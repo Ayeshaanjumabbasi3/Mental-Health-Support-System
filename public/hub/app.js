@@ -286,7 +286,7 @@ async function goals() {
   ];
   const done = await api("mental/goals?day=" + day);
   app.innerHTML = `<div class="narrow">${heading("Daily goals", "Choose small steps for today.")}<section class="card">
- <h2 id="count"></h2><progress aria-label="Daily goals" max="8"></progress>
+ <p><a href="/practice#plan">Add a personal step →</a> &nbsp; <a href="/practice#history">Review my steps →</a></p><h2 id="count"></h2><progress aria-label="Daily goals" max="8"></progress>
  ${list.map((g, i) => `<label class="goal"><input type="checkbox" value="${i}" ${done.includes(i) ? "checked" : ""}>${g}</label>`).join("")}</section></div>`;
   function update() {
     const n = document.querySelectorAll("input:checked").length;
