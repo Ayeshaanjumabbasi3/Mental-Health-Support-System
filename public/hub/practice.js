@@ -218,6 +218,11 @@ function practice() {
       );
     } else {
       const plan = kind === "plan";
+      const starters = ["Review one page after lunch", "Take a short screen break", "Check in with a friend"];
+      const suggestions = plan
+        ? '<details><summary>Need a starting point?</summary>' +
+          starters.map((label, i) => button("idea" + i, label, "link")).join("<br>") + "</details>"
+        : "";
       const reminder =
         kind === "reflect" ? `<blockquote>${escapeText(draft.notes.balance)}</blockquote>` : "";
       frame(
@@ -227,7 +232,7 @@ function practice() {
           : "A change in tension is not required. Keep what feels useful.",
         reminder +
           (plan ? "" : rating("after")) +
-          `<label>My next step${plan ? "" : " (optional)"}<textarea name="step" maxlength="240" ${plan ? "required" : ""} rows="2" placeholder="One thing, at one time…">${escapeText(draft.step)}</textarea></label>
+          `${suggestions}<label>My next step${plan ? "" : " (optional)"}<textarea name="step" maxlength="240" ${plan ? "required" : ""} rows="2" placeholder="One thing, at one time…">${escapeText(draft.step)}</textarea></label>
      <p>Save to your account? Database administrators can read saved entries.</p>`,
         plan ? "Save step" : "Save reflection",
         async () => {
@@ -244,6 +249,13 @@ function practice() {
         },
         button("discard", "Finish without saving", "link"),
       );
+      if (plan) starters.forEach((text, i) => {
+        $("#idea" + i).onclick = () => {
+          const input = $('textarea[name="step"]');
+          if (!input.value.trim() || confirm("Replace the current draft step?")) input.value = text;
+          input.focus();
+        };
+      });
       $("#discard").onclick = () => {
         location.hash = "";
         notice("Finished without saving.");
