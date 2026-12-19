@@ -45,6 +45,15 @@ After a mood entry, try the suggested exercise or open **Self-care** to choose a
 
 Exercise references include [NHS inform grounding](https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/grounding-exercises/) and [NHS thought records](https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record/). The activities are educational adaptations.
 
+## Try the new tools
+
+1. With a fictional account, save a stressed mood and open **My last 7 days**. Each calendar day uses your browser's local time. Repeated scores are averaged. A dash is an unscored day.
+2. Open **Five senses**. Tap once per observation. Try **Undo tap**, skip a sense or finish without saving.
+3. In a thought record, use the optional examples and review both pieces of evidence before composing your own response. Save a small action.
+4. In **My steps & reflections**, filter open steps and mark an action complete. Switch to completed steps to undo it. The summary updates for the selected filter and loaded pages.
+5. **Hide writing** hides written material on that screen only. It resets when you leave. In Settings, opt to exclude written text when exporting. The remaining dates, moods and scores can still be sensitive.
+6. Open Journal to choose a prompt without replacing your draft. Daily goals also links to the personal planner.
+
 ## Access and upgrades
 
 - Rotate any credentials from previous revisions before running the app, including mail, database and JWT secrets. Revoke old mail app passwords. A new commit cannot remove old copies from history.
