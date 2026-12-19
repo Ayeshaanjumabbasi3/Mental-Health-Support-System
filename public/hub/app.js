@@ -274,13 +274,23 @@ async function journal() {
  <button>Save entry</button></form><section class="card"><h2>Past entries</h2><div id="past"></div></section></div>`;
   async function refresh() {
     const rows = await api("mental/journal");
-    $("#past").innerHTML =
-      rows
-        .map(
-          (r) =>
-            `<div class="entry"><time>${formatDate(r.created_at)}</time><p>${escapeText(r.body)}</p><button class="link" data-id="${r.id}">Delete</button></div>`,
-        )
-        .join("") || "<p>Saved reflections appear here.</p>";
+    const past = $("#past");
+    past.replaceChildren();
+    if (!rows.length) past.textContent = "Saved reflections appear here.";
+    for (const row of rows) {
+      const entry = document.createElement("div");
+      entry.className = "entry";
+      const time = document.createElement("time");
+      time.textContent = formatDate(row.created_at);
+      const body = document.createElement("p");
+      body.textContent = row.body;
+      const remove = document.createElement("button");
+      remove.className = "link";
+      remove.textContent = "Delete";
+      remove.dataset.id = String(row.id);
+      entry.append(time, body, remove);
+      past.append(entry);
+    }
     document.querySelectorAll("[data-id]").forEach((b) =>
       action(b, async () => {
         if (confirm("Delete this entry?")) {
