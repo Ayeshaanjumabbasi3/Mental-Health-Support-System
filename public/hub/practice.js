@@ -142,12 +142,20 @@ function practice() {
           return;
         }
         count[index]++;
+        $("#undoTap").hidden = false;
         document.querySelectorAll(".pw-dots i")[count[index] - 1].classList.add("filled");
         $("#counter").textContent = count[index] + " of " + target + " noticed";
         if (count[index] === target) $("#advance").textContent = "Continue →";
       },
-      button("skip", "Skip this sense", "link"),
+      button("undoTap", "Undo tap", "link") + button("skip", "Skip this sense", "link"),
     );
+    $("#undoTap").hidden = !count[index];
+    $("#undoTap").onclick = () => {
+      if (count[index] > 0) {
+        count[index]--;
+        senses();
+      }
+    };
     $("#skip").onclick = () => {
       next();
     };
