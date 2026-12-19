@@ -199,12 +199,17 @@ function practice() {
           ["balance"],
         ],
       ][stage - 1];
+      const examples = [
+        "I missed one answer and felt embarrassed. I thought the whole interview went badly.",
+        "I did miss one question. I also finished the task and explained my approach.",
+        "One missed question does not tell me the outcome. I can prepare it for next time.",
+      ];
       const context =
         stage === 1 ? "" : `<blockquote>${escapeText(draft.notes.thought)}</blockquote>`;
       frame(
         title,
         intro,
-        `<small>Reflection ${stage} of 3</small>${context}${fields(keys)}`,
+        `<small>Reflection ${stage} of 3</small>${context}${fields(keys)}<details><summary>See an example</summary><p>${examples[stage - 1]}</p></details>`,
         "Continue →",
         next,
       );
