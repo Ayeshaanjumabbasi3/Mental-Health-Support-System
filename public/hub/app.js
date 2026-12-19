@@ -158,8 +158,9 @@ async function dashboard(staff = false) {
  ${user.role === "User" ? "" : '<a href="/adminDashboard">Staff overview →</a>'}</div>` +
     cards(tools.slice(1, 4)) +
     `<div class="split"><section class="card"><h2>Recent moods</h2>${entries(rows.slice(0, 3))}</section>
- <section class="card"><h2>Self-assessment</h2><p>${latest.length ? "Latest score · " + latest[0].score + "/27" : "A nine-question check-in about the last two weeks."}</p>
+ <section class="card"><h2>Self-assessment</h2><p id="lastScore">A nine-question check-in about the last two weeks.</p>
  <a href="/mental/assessments">View check-in →</a></section></div>`;
+  if (latest.length) $("#lastScore").textContent = "Latest score · " + latest[0].score + "/27";
   $("#greeting").textContent = "Hello, " + user.username.split(/\s+/)[0] + ".";
 }
 async function mood() {
@@ -220,9 +221,9 @@ const questions = [
 ];
 async function assessment() {
   const latest = await api("mental/assessments/latest?mine=true");
-  const summary = (r) => `Latest score · ${r.score}/27 (${escapeText(r.severity)})`;
+  const summary = (r) => `Latest score · ${r.score}/27 (${r.severity})`;
   app.innerHTML = `<div class="narrow">${heading("Self-assessment", "Over the last two weeks, how often have you been bothered by the following? This PHQ-9 screening is for reflection only and cannot diagnose a condition.")}
- <div class="card"><strong id="latest" role="status">${latest.length ? summary(latest[0]) : "No check-in yet"}</strong>
+ <div class="card"><strong id="latest" role="status">No check-in yet</strong>
  <p class="fine">Approved staff can view scores and mood notes. Use fictional data only.</p>
  <p id="support" hidden>If you might hurt yourself or cannot stay safe, contact local emergency services now and reach out to someone you trust. <a href="/crisis">Urgent help</a></p>
  <form id="assessmentForm">${questions
@@ -233,6 +234,7 @@ async function assessment() {
    )
    .join("")}
  <button>Save assessment</button></form></div></div>`;
+  if (latest.length) $("#latest").textContent = summary(latest[0]);
   $('select[data-q="9"]').onchange = (e) => {
     $("#support").hidden = !(Number(e.target.value) > 0);
     if (!$("#support").hidden) e.target.closest("label").after($("#support"));
