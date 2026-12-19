@@ -204,12 +204,15 @@ function practice() {
         "I did miss one question. I also finished the task and explained my approach.",
         "One missed question does not tell me the outcome. I can prepare it for next time.",
       ];
+      const evidence = stage === 3
+        ? `<details><summary>Review both sides</summary><p>${escapeText(draft.notes.support)}</p><p>${escapeText(draft.notes.counter)}</p></details>`
+        : "";
       const context =
         stage === 1 ? "" : `<blockquote>${escapeText(draft.notes.thought)}</blockquote>`;
       frame(
         title,
         intro,
-        `<small>Reflection ${stage} of 3</small>${context}${fields(keys)}<details><summary>See an example</summary><p>${examples[stage - 1]}</p></details>`,
+        `<small>Reflection ${stage} of 3</small>${context}${evidence}${fields(keys)}<details><summary>See an example</summary><p>${examples[stage - 1]}</p></details>`,
         "Continue →",
         next,
       );
