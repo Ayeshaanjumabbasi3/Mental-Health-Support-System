@@ -114,17 +114,27 @@ const cards = (items) =>
     )
     .join("") +
   "</div>";
-function entries(rows, staff = false) {
-  return (
-    rows
-      .map(
-        (r) => `<div class="entry"><div class="row">${face(r.mood)}
- <strong>${escapeText(r.mood)}${r.mood_score == null ? "" : " · " + r.mood_score + "/10"}</strong>
- <time>${formatDate(r.created_at)}</time></div><p>${escapeText(r.note)}</p>
- ${staff ? escapeText(r.user_email) : ""}</div>`,
-      )
-      .join("") || "<p>Your first mood will appear here.</p>"
-  );
+function renderMoods(target, rows, staff = false) {
+  target.replaceChildren();
+  if (!rows.length) target.textContent = "Your first mood will appear here.";
+  for (const row of rows) {
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    const line = document.createElement("div");
+    line.className = "row";
+    const icon = moods.find((name) => name === row.mood);
+    if (icon) line.innerHTML = face(icon);
+    const label = document.createElement("strong");
+    label.textContent = row.mood + (row.mood_score == null ? "" : " · " + row.mood_score + "/10");
+    const time = document.createElement("time");
+    time.textContent = formatDate(row.created_at);
+    const note = document.createElement("p");
+    note.textContent = row.note || "";
+    line.append(label, time);
+    entry.append(line, note);
+    if (staff) entry.append(document.createTextNode(row.user_email));
+    target.append(entry);
+  }
 }
 async function dashboard(staff = false) {
   const [rows, latest] = await Promise.all([
@@ -139,7 +149,7 @@ async function dashboard(staff = false) {
     app.innerHTML =
       heading("Staff overview", "Recent activity · Approved staff only") +
       '<a href="/dashboard">My dashboard →</a><div class="split"><section class="card"><h2>Recent moods</h2>' +
-      entries(all, true) +
+      '<div id="staffMoods"></div>' +
       '</section><section class="card"><h2>Recent screenings</h2>' +
       (tests
         .map(
@@ -148,6 +158,7 @@ async function dashboard(staff = false) {
         )
         .join("") || "No check-ins yet.") +
       "</section></div>";
+    renderMoods($("#staffMoods"), all, true);
     return;
   }
   app.innerHTML =
@@ -157,9 +168,10 @@ async function dashboard(staff = false) {
  <div class="row"><h2>My tools</h2><a href="/resources">All tools →</a>
  ${user.role === "User" ? "" : '<a href="/adminDashboard">Staff overview →</a>'}</div>` +
     cards(tools.slice(1, 4)) +
-    `<div class="split"><section class="card"><h2>Recent moods</h2>${entries(rows.slice(0, 3))}</section>
+    `<div class="split"><section class="card"><h2>Recent moods</h2><div id="mine"></div></section>
  <section class="card"><h2>Self-assessment</h2><p id="lastScore">A nine-question check-in about the last two weeks.</p>
  <a href="/mental/assessments">View check-in →</a></section></div>`;
+  renderMoods($("#mine"), rows.slice(0, 3));
   if (latest.length) $("#lastScore").textContent = "Latest score · " + latest[0].score + "/27";
   $("#greeting").textContent = "Hello, " + user.username.split(/\s+/)[0] + ".";
 }
@@ -173,7 +185,7 @@ async function mood() {
  <button>Save mood</button></form><section class="card"><div id="afterMood" hidden class="pw-invite"></div><h2>Recent moods</h2><div id="week"></div><div id="entries"></div></section></div>`;
   const refresh = async () => {
     const rows = await api("mental/mood?mine=true");
-    $("#entries").innerHTML = entries(rows);
+    renderMoods($("#entries"), rows);
     $("#week").innerHTML = !rows.length ? "" : `<details>
       <summary>My last 7 days</summary>
       <p>Daily mean out of 10, using the latest 100 entries. Unscored moods count as check-ins only.</p>
