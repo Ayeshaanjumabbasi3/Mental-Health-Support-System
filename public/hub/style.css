@@ -610,3 +610,7 @@ header nav{flex-wrap:wrap;justify-content:flex-start;gap:9px 14px}
 .pw #exercise .row{flex-wrap:wrap}
 .pw .pw-task strong{white-space:pre-wrap}
 @media(max-width:550px){header nav{font-size:14px;gap:6px 10px;justify-content:space-between}}
+
+.week-day{display:grid;align-items:center;gap:8px;grid-template-columns:auto 1fr auto;font-size:14px;margin:12px 0}
+.week-day meter{width:100%;min-width:0;height:18px}
+.week-day span{grid-column:3}

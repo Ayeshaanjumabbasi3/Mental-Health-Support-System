@@ -169,8 +169,21 @@ async function mood() {
  ${moods.map((m) => `<label><input type="radio" required name="mood" value="${m}"><span>${face(m)}${m}</span></label>`).join("")}
  </div></fieldset><label>Score from 0 to 10 (optional)<input type="number" min="0" max="10" name="score" id="score" placeholder="0 = lowest, 10 = highest"></label>
  <label>Note (optional)<textarea id="note" rows="3" maxlength="2000" placeholder="What shaped your day?"></textarea></label>
- <button>Save mood</button></form><section class="card"><div id="afterMood" hidden class="pw-invite"></div><h2>Recent moods</h2><div id="entries"></div></section></div>`;
-  const refresh = async () => ($("#entries").innerHTML = entries(await api("mental/mood?mine=true")));
+ <button>Save mood</button></form><section class="card"><div id="afterMood" hidden class="pw-invite"></div><h2>Recent moods</h2><div id="week"></div><div id="entries"></div></section></div>`;
+  const refresh = async () => {
+    const rows = await api("mental/mood?mine=true");
+    $("#entries").innerHTML = entries(rows);
+    $("#week").innerHTML = !rows.length ? "" : `<details>
+      <summary>My last 7 days</summary>
+      <p>Daily mean out of 10, using the latest 100 entries. Unscored moods count as check-ins only.</p>
+      ${moodWeek(rows).map(({ date, count, average }) => {
+        const label = date.toLocaleDateString("en-GB", {weekday:"short", day:"numeric",month:"short"});
+        return `<div class="week-day"><b>${label}</b>
+          <meter min="0" max="10" value="${average ?? 0}" aria-label="${label}" ${average == null ? "hidden" : ""}></meter>
+          <span>${average ?? "—"} · ${count} ${count === 1 ? "entry" : "entries"}</span></div>`;
+      }).join("")}
+    </details>`;
+  };
   await refresh();
   action(
     $("#moodForm"),
