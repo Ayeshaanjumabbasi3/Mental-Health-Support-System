@@ -1,0 +1,40 @@
+name: MindWell self-care checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: temporary_ci_only
+          MARIADB_DATABASE: mindwell_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=4s --health-retries=15
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: temporary_ci_only
+      DB_NAME: mindwell_test
+      MINDWELL_TEST_DB: mindwell_test
+      JWT_SECRET: temporary_ci_session_secret_only_for_isolated_tests
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Initialize isolated test database
+        run: |
+          sed 's/mindwell_hub/mindwell_test/g' "db script.sql" | docker exec -i ${{ job.services.db.id }} mariadb -uroot -ptemporary_ci_only
+      - run: node --check public/hub/practice.js && node --check public/hub/app.js
+      - run: npm test

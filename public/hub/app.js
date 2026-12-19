@@ -92,6 +92,7 @@ const tools = [
   ["journal", "Journal", "Write down a moment from today.", "✎"],
   ["breathing", "Breathing", "Follow a guided breathing timer.", "◎"],
   ["goals", "Daily goals", "Tick off small steps for today.", "✓"],
+  ["practice", "Self-care studio", "Ground yourself, rethink a worry or plan a step.", "◌"],
   ["mental/assessments", "Self-assessment", "Reflect on the past two weeks.", "▥"],
   ["sounds", "Soundscapes", "Play a background sound.", "♫"],
   ["articles", "Reading corner", "Explore short reflections.", "≡"],
@@ -153,6 +154,7 @@ async function dashboard(staff = false) {
   app.innerHTML =
     `<section class="hero"><small>Your daily check-in</small><h1>Hello, ${name}.</h1>
  <p>How are you feeling today?</p><a class="button" href="/mental/mood">Log a mood &nbsp; →</a></section>
+ <div class="row pw-invite"><a href="/practice">Try a guided activity →</a><a href="/practice#history">My steps & reflections →</a></div>
  <div class="row"><h2>My tools</h2><a href="/resources">All tools →</a>
  ${user.role === "User" ? "" : '<a href="/adminDashboard">Staff overview →</a>'}</div>` +
     cards(tools.slice(1, 4)) +
@@ -167,7 +169,7 @@ async function mood() {
  ${moods.map((m) => `<label><input type="radio" required name="mood" value="${m}"><span>${face(m)}${m}</span></label>`).join("")}
  </div></fieldset><label>Score from 0 to 10 (optional)<input type="number" min="0" max="10" name="score" id="score" placeholder="0 = lowest, 10 = highest"></label>
  <label>Note (optional)<textarea id="note" rows="3" maxlength="2000" placeholder="What shaped your day?"></textarea></label>
- <button>Save mood</button></form><section class="card"><h2>Recent moods</h2><div id="entries"></div></section></div>`;
+ <button>Save mood</button></form><section class="card"><div id="afterMood" hidden class="pw-invite"></div><h2>Recent moods</h2><div id="entries"></div></section></div>`;
   const refresh = async () => ($("#entries").innerHTML = entries(await api("mental/mood?mine=true")));
   await refresh();
   action(
@@ -178,6 +180,12 @@ async function mood() {
         mood_score: $("#score").value === "" ? null : $("#score").valueAsNumber,
         note: $("#note").value,
       });
+      const choice = new FormData(e.target).get("mood");
+      const suggest = ["Stressed","Angry"].includes(choice)
+        ? '<a href="/practice#ground">Try five senses →</a>'
+        : choice==="Sad" ? '<a href="/practice#reflect">Explore a thought →</a>' : '<a href="/practice#plan">Plan one small step →</a>';
+      $("#afterMood").hidden=false;
+      $("#afterMood").innerHTML="<b>Mood saved.</b><p>Would you like to do something next?</p>"+suggest+'<br><a href="/practice">All activities →</a>';
       e.target.reset();
       notice("Mood saved");
       await refresh();
@@ -498,19 +506,19 @@ async function extra() {
       screen(
         "Settings",
         "Playback volume is saved in this browser.",
-        '<label>Sound volume<input type="range" min="0" max="100" value="20"></label><a href="/sounds">Soundscapes →</a><h3>Save a personal copy</h3><p>Includes up to 100 moods and journal entries, today’s goals and your latest screening. The file contains personal information.</p><button>Export JSON</button>',
+        '<label>Sound volume<input type="range" min="0" max="100" value="20"></label><a href="/sounds">Soundscapes →</a><h3>Save a personal copy</h3><p>Includes up to 100 moods and journal entries, 50 latest self-care entries, today’s goals and your latest screening. The file contains personal information.</p><button>Export JSON</button>',
       );
       $("input").value = localStorage.getItem("hubVolume") || "20";
       $("input").oninput = (e) => localStorage.setItem("hubVolume", e.target.value);
       action($(".card button"), async () => {
-        const [moods, journal, assessment, goals] = await Promise.all(
-          ["mood", "journal", "assessments/latest", "goals?day=" + today()].map((s) =>
+        const [moods, journal, assessment, goals, practicePage] = await Promise.all(
+          ["mood", "journal", "assessments/latest", "goals?day=" + today(), "practice"].map((s) =>
             api("mental/" + s),
           ),
         );
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
-          new Blob([JSON.stringify({ moods, journal, assessment, goals }, null, 2)], {
+          new Blob([JSON.stringify({ moods, journal, assessment, goals, practicePage }, null, 2)], {
             type: "application/json",
           }),
         );
@@ -605,6 +613,7 @@ async function init() {
   const active = document.querySelector('nav a[href="' + path + '"]') || $('nav a[href="/resources"]');
   active.setAttribute("aria-current", "page");
   const pages = {
+    "/practice": practice,
     "/dashboard": dashboard,
     "/adminDashboard": () => dashboard(true),
     "/mental/mood": mood,

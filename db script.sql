@@ -85,3 +85,18 @@ CREATE TABLE IF NOT EXISTS DailyGoal (
   PRIMARY KEY (user_id, day_key, goal_id),
   FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Voluntary self-care sessions. No sensory observations or staff access.
+CREATE TABLE IF NOT EXISTS PracticeEntry (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  kind VARCHAR(16) NOT NULL,
+  before_score TINYINT NULL,
+  after_score TINYINT NULL,
+  reflection TEXT NULL,
+  next_step VARCHAR(240) NULL,
+  done TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX practice_owner (user_id, id),
+  FOREIGN KEY (user_id) REFERENCES `User`(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;

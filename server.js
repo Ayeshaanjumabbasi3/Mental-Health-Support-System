@@ -41,6 +41,7 @@ app.use("/api", require("./routes/userRoutes"));
 app.post("/api/contact", auth, limit(5), require("./controllers/contactUsController").handleContactForm);
 app.use("/api/mental", require("./routes/mhMoodRoutes"));
 app.use("/api/mental", require("./routes/mhAssessmentRoutes"));
+app.use("/api/mental/practice", auth, require("./routes/practice").practiceRouter(db));
 app.use("/api/mental", require("./routes/reflectionRoutes"));
 app.use("/api", (req, res) => res.status(404).json({ message: "Unknown endpoint." }));
 
@@ -51,6 +52,7 @@ app.get("/registration", page("html/registration.html"));
 app.get(
   [
     "/dashboard",
+    "/practice",
     "/mental/mood",
     "/mental/assessments",
     "/contactUs",
